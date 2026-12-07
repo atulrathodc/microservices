@@ -1,0 +1,15 @@
+.git
+.gradle
+.pids
+logs
+build
+**/build
+frontend
+monitoring
+scripts
+cmd
+README.md
+.env
+docker-compose.yml
+Dockerfile
+.dockerignore

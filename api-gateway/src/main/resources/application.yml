@@ -1,0 +1,63 @@
+server:
+  port: ${API_GATEWAY_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      mvc:
+        routes:
+          - id: product-service
+            uri: http://${PRODUCT_SERVICE_HOST:localhost}:${PRODUCT_SERVICE_PORT:8081}
+            predicates:
+              - Path=/api/products/**,/api/product-events/**
+          - id: product-service-docs
+            uri: http://${PRODUCT_SERVICE_HOST:localhost}:${PRODUCT_SERVICE_PORT:8081}
+            predicates:
+              - Path=/v3/api-docs/product-service
+            filters:
+              - RewritePath=/v3/api-docs/product-service,/v3/api-docs
+          - id: order-service
+            uri: http://${ORDER_SERVICE_HOST:localhost}:${ORDER_SERVICE_PORT:8082}
+            predicates:
+              - Path=/api/orders/**,/api/cart/**
+          - id: order-service-docs
+            uri: http://${ORDER_SERVICE_HOST:localhost}:${ORDER_SERVICE_PORT:8082}
+            predicates:
+              - Path=/v3/api-docs/order-service
+            filters:
+              - RewritePath=/v3/api-docs/order-service,/v3/api-docs
+          - id: payment-service
+            uri: http://${PAYMENT_SERVICE_HOST:localhost}:${PAYMENT_SERVICE_PORT:8083}
+            predicates:
+              - Path=/api/payments/**
+          - id: payment-service-docs
+            uri: http://${PAYMENT_SERVICE_HOST:localhost}:${PAYMENT_SERVICE_PORT:8083}
+            predicates:
+              - Path=/v3/api-docs/payment-service
+            filters:
+              - RewritePath=/v3/api-docs/payment-service,/v3/api-docs
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: Product Service
+        url: /v3/api-docs/product-service
+      - name: Order & Cart Service
+        url: /v3/api-docs/order-service
+      - name: Payment Service
+        url: /v3/api-docs/payment-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  endpoint:
+    health:
+      show-details: always
